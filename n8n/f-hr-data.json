@@ -5,7 +5,8 @@
       "parameters": {
         "path": "CHANGE-ME",
         "responseMode": "responseNode",
-        "options": {}
+        "options": {},
+        "authentication": "headerAuth"
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,

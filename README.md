@@ -75,7 +75,10 @@ The browser never talks to the backend directly — it only calls Probe's own se
 Layered defenses, each for a different threat:
 
 - **Server-side proxy architecture** — API keys and backend URLs never reach the browser.
-- **Real authentication & authorization** — Supabase Auth with role-based access; admin actions verify the JWT server-side (not just hidden UI).
+- **Real authentication & authorization** — Supabase Auth with role-based access. Candidate data, CVs, recordings and admin actions all verify the JWT and role server-side (not just hidden UI).
+- **Signed interview pass** — candidates don't log in, so the server issues a signed pass for one interview that expires after 6 hours. Every interview step needs it, and nobody can act on someone else's interview.
+- **Private recordings** — recruiters watch through signed links that expire, so the storage bucket can stay private.
+- **Locked webhooks** — calls to n8n carry a shared key (`N8N_WEBHOOK_KEY`) that the webhooks check with Header Auth.
 - **Role-scoped login** — wrong-role credentials are rejected, not forwarded.
 - **Rate limiting** — per-endpoint limits in Upstash Redis (shared across serverless instances), with an in-memory fallback.
 - **CAPTCHA** — Cloudflare Turnstile, verified server-side, protects the expensive interview pipeline from bots.

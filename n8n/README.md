@@ -44,6 +44,6 @@ Choices worth a look:
 1. In n8n, choose **Import from file** and pick a workflow.
 2. Connect your own OpenAI, Supabase, Pinecone and Gmail credentials.
 3. Replace `CHANGE-ME` with your webhook path and `YOUR-PROJECT` with your Supabase project.
-4. Turn on **Header Auth** on every webhook before you activate it.
+4. The webhooks require **Header Auth**. Create a credential with the name `X-Probe-Key` and a long random value, then give Probe the same value in `N8N_WEBHOOK_KEY`.
 
 These are cleaned copies: credentials, project addresses and IDs have been removed.

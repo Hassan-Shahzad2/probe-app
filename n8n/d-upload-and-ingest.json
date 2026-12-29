@@ -8,7 +8,8 @@
         "responseMode": "responseNode",
         "options": {
           "binaryPropertyName": "data"
-        }
+        },
+        "authentication": "headerAuth"
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
