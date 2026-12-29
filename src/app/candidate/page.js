@@ -88,6 +88,8 @@ export default function CandidatePage() {
   const [permErr, setPermErr] = useState("");
 
   const interviewIdRef = useRef(null);
+  const passRef = useRef(""); // signed pass for this interview, sent with every step
+  const pass = () => ({ "x-interview-pass": passRef.current });
   const [question, setQuestion] = useState("");
   const [qNum, setQNum] = useState(0);
   const [totalQ, setTotalQ] = useState(0);
@@ -273,8 +275,8 @@ export default function CandidatePage() {
       // limit, which silently blocked recordings when they posted through the API route.
       const res = await fetch("/api/sign-recording", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ interview_id: interviewIdRef.current, kind }),
+        headers: { "Content-Type": "application/json", ...pass() },
+        body: JSON.stringify({ kind }),
       });
       if (!res.ok) return;
       const { path, token } = await res.json();
@@ -337,7 +339,7 @@ export default function CandidatePage() {
     try {
       const r = await fetch("/api/tts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...pass() },
         body: JSON.stringify({ text }),
       });
       if (!r.ok) throw new Error("tts");
@@ -359,24 +361,24 @@ export default function CandidatePage() {
   }
 
   async function callEngine(answer) {
-    const body = { interview_id: interviewIdRef.current };
+    const body = {};
     if (answer) {
       body.last_question = lastQuestionRef.current;
       body.candidate_answer = answer;
     }
     const r = await fetch("/api/interview-turn", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...pass() },
       body: JSON.stringify(body),
     });
+    if (!r.ok) throw new Error("turn");
     return r.json();
   }
 
   function finalizeInterview() {
     fetch("/api/finalize-interview", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ interview_id: interviewIdRef.current }),
+      headers: { "Content-Type": "application/json", ...pass() },
     }).catch(() => {});
   }
 
@@ -638,8 +640,9 @@ export default function CandidatePage() {
     try {
       const r = await fetch("/api/upload-cv", { method: "POST", body: fd });
       const result = await r.json();
-      if (!result.interview_id) throw new Error("no interview id");
+      if (!result.interview_id || !result.interview_pass) throw new Error("no interview id");
       interviewIdRef.current = result.interview_id;
+      passRef.current = result.interview_pass;
       endedRef.current = false;
       setUploading(false);
       setPhase("permissions");
@@ -719,7 +722,7 @@ export default function CandidatePage() {
     fd.append("file", blob, "answer.webm");
     let text = "";
     try {
-      const r = await fetch("/api/transcribe", { method: "POST", body: fd });
+      const r = await fetch("/api/transcribe", { method: "POST", headers: pass(), body: fd });
       const data = await r.json();
       text = (data && data.text ? data.text : "").trim();
     } catch {}

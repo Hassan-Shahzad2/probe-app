@@ -1,8 +1,11 @@
+import { interviewFromPass, noPass } from "@/lib/serverAuth";
+
 // Transcribes a candidate's answer audio with OpenAI Whisper.
 // The OpenAI key stays server-side (never reaches the browser).
 
 export async function POST(req) {
   try {
+    if (!interviewFromPass(req)) return noPass();
     const inForm = await req.formData();
     const file = inForm.get("file");
     if (!file) return Response.json({ error: "No audio provided." }, { status: 400 });
@@ -21,7 +24,7 @@ export async function POST(req) {
 
     const data = await r.json().catch(() => ({}));
     if (!r.ok) {
-      return Response.json({ error: (data.error && data.error.message) || "Transcription failed." }, { status: 500 });
+      return Response.json({ error: "Transcription failed." }, { status: 500 });
     }
     return Response.json({ text: (data.text || "").trim() });
   } catch (e) {

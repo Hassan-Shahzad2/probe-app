@@ -1,22 +1,20 @@
-import { createClient } from "@supabase/supabase-js";
+import { adminClient, isId, rejectUnlessRecruiter } from "@/lib/serverAuth";
 
-// Server-only: uses the service key so the resumes bucket can stay private.
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_KEY
-);
-
-// Returns a short-lived signed download link for a candidate's stored CV.
+// Returns a short-lived signed download link for a candidate's stored CV. Recruiters only.
 // The link expires in 60 seconds and forces a file download (not inline view).
 export async function POST(req) {
   try {
-    const { candidate_id, filename } = await req.json();
-    if (!candidate_id) {
+    const rejected = await rejectUnlessRecruiter(req);
+    if (rejected) return rejected;
+
+    const { candidate_id: rawId, filename } = await req.json();
+    const candidate_id = String(rawId ?? "");
+    if (!isId(candidate_id)) {
       return Response.json({ error: "Missing candidate." }, { status: 400 });
     }
 
     const safe = String(filename || "candidate-cv").replace(/[^a-z0-9._-]+/gi, "_");
-    const { data, error } = await admin.storage
+    const { data, error } = await adminClient().storage
       .from("resumes")
       .createSignedUrl(`${candidate_id}.pdf`, 60, { download: `${safe}.pdf` });
 

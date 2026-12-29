@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createPass, isId, n8nHeaders } from "@/lib/serverAuth";
 
 const BASE = process.env.N8N_WEBHOOK_BASE;
 const TURNSTILE_SECRET = process.env.TURNSTILE_SECRET_KEY;
@@ -61,7 +62,7 @@ export async function POST(request) {
     // Forward to n8n (extracts text, embeds, creates candidate + interview).
     const r = await fetch(`${BASE}/upload-cv`, {
       method: "POST",
-      headers: { "ngrok-skip-browser-warning": "true" },
+      headers: n8nHeaders(),
       body: form,
     });
     let raw = await r.text();
@@ -85,7 +86,14 @@ export async function POST(request) {
       // ignore — the interview still proceeds without a stored file
     }
 
-    return new Response(raw, { status: 200, headers: { "Content-Type": "application/json" } });
+    // Hand the browser a signed pass for this one interview. Every later step needs it.
+    let started = null;
+    try { started = JSON.parse(raw); } catch {}
+    const interviewId = String(started?.interview_id ?? "");
+    if (!r.ok || !isId(interviewId)) {
+      return Response.json({ error: "Upload failed." }, { status: 502 });
+    }
+    return Response.json({ interview_id: interviewId, interview_pass: createPass(interviewId) });
   } catch (e) {
     return Response.json({ error: "Upload failed." }, { status: 502 });
   }

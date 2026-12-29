@@ -42,7 +42,7 @@ function memAllow(key, limit, windowMs) {
 // endpoint -> limits
 function limitsFor(pathname) {
   if (pathname.startsWith("/api/upload-cv"))        return { name: "upload-cv",        limit: 10, window: "10 m", windowMs: 10 * 60 * 1000 };
-  if (pathname.startsWith("/api/upload-recording")) return { name: "upload-recording", limit: 20, window: "1 m",  windowMs: 60 * 1000 };
+  if (pathname.startsWith("/api/check-applied"))    return { name: "check-applied",    limit: 15, window: "10 m", windowMs: 10 * 60 * 1000 };
   if (pathname.startsWith("/api/transcribe"))       return { name: "transcribe",       limit: 60, window: "1 m",  windowMs: 60 * 1000 };
   if (pathname.startsWith("/api/tts"))              return { name: "tts",              limit: 90, window: "1 m",  windowMs: 60 * 1000 };
   if (pathname.startsWith("/api/interview-turn"))   return { name: "interview-turn",   limit: 90, window: "1 m",  windowMs: 60 * 1000 };

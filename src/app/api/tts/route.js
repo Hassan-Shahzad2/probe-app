@@ -1,8 +1,13 @@
+import { interviewFromPass, noPass } from "@/lib/serverAuth";
+
+const MAX_CHARS = 2000; // a spoken question is far shorter
+
 // Generates the interviewer's voice with OpenAI TTS. Key stays server-side.
 export async function POST(req) {
   try {
+    if (!interviewFromPass(req)) return noPass();
     const { text } = await req.json();
-    if (!text || !text.trim()) return Response.json({ error: "No text." }, { status: 400 });
+    if (typeof text !== "string" || !text.trim()) return Response.json({ error: "No text." }, { status: 400 });
 
     const r = await fetch("https://api.openai.com/v1/audio/speech", {
       method: "POST",
@@ -13,7 +18,7 @@ export async function POST(req) {
       body: JSON.stringify({
         model: "tts-1",          // fast + cheap; "tts-1-hd" is higher quality at ~2x cost
         voice: "nova",           // warm, clear. others: alloy, echo, fable, onyx, shimmer
-        input: text,
+        input: text.slice(0, MAX_CHARS),
         response_format: "mp3",
       }),
     });

@@ -85,26 +85,49 @@ function Bars({ avg }) {
   );
 }
 
+// The signed-in recruiter's token. The server checks it before returning any candidate data.
+async function authHeader() {
+  const { data: { session } } = await supabase.auth.getSession();
+  return session ? { Authorization: `Bearer ${session.access_token}` } : {};
+}
+
 function Recording({ interviewId }) {
-  const SB = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const [urls, setUrls] = useState(null);
   const [camErr, setCamErr] = useState(false);
   const [scrErr, setScrErr] = useState(false);
-  if (!SB || !interviewId || (camErr && scrErr)) return null;
-  const url = (kind) => `${SB}/storage/v1/object/public/recordings/${interviewId}/${kind}.webm`;
+  useEffect(() => {
+    if (!interviewId) return;
+    let active = true;
+    (async () => {
+      try {
+        const r = await fetch("/api/recording-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(await authHeader()) },
+          body: JSON.stringify({ interview_id: interviewId }),
+        });
+        const d = r.ok ? await r.json() : {};
+        if (active) setUrls(d);
+      } catch { if (active) setUrls({}); }
+    })();
+    return () => { active = false; };
+  }, [interviewId]);
+  const showCam = !!urls?.camera && !camErr;
+  const showScr = !!urls?.screen && !scrErr;
+  if (!showCam && !showScr) return null;
   return (
     <div className="mt-3">
       <div className="mb-2 text-xs font-medium text-faint">Proctoring recording</div>
       <div className="grid gap-3 sm:grid-cols-2">
-        {!camErr && (
+        {showCam && (
           <div className="rounded-xl border border-line bg-card2 p-2">
             <div className="mb-1.5 px-1 text-xs text-muted">Camera</div>
-            <video src={url("camera")} controls playsInline onError={() => setCamErr(true)} className="w-full rounded-lg bg-black" />
+            <video src={urls.camera} controls playsInline onError={() => setCamErr(true)} className="w-full rounded-lg bg-black" />
           </div>
         )}
-        {!scrErr && (
+        {showScr && (
           <div className="rounded-xl border border-line bg-card2 p-2">
             <div className="mb-1.5 px-1 text-xs text-muted">Screen</div>
-            <video src={url("screen")} controls playsInline onError={() => setScrErr(true)} className="w-full rounded-lg bg-black" />
+            <video src={urls.screen} controls playsInline onError={() => setScrErr(true)} className="w-full rounded-lg bg-black" />
           </div>
         )}
       </div>
@@ -161,7 +184,7 @@ function CandidateCard({ iv, archived, onRemove, onRestore }) {
     try {
       const r = await fetch("/api/resume-url", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(await authHeader()) },
         body: JSON.stringify({ candidate_id: candId, filename: name }),
       });
       const d = await r.json();
@@ -305,7 +328,7 @@ export default function HRPage() {
     setLoading(true);
     setErr("");
     try {
-      const r = await fetch("/api/hr-data", { cache: "no-store" });
+      const r = await fetch("/api/hr-data", { cache: "no-store", headers: await authHeader() });
       let d = await r.json();
       if (!Array.isArray(d)) d = d && d.error ? [] : [d].filter(Boolean);
       // keep only interviews that have something to show
