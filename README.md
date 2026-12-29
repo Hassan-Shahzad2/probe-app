@@ -23,7 +23,7 @@
 | Layer | Technology |
 |---|---|
 | Frontend | Next.js (App Router), React, JavaScript, Tailwind CSS |
-| Orchestration | n8n (9 webhook-triggered workflows) |
+| Orchestration | n8n ([9 workflows](n8n), A to I) |
 | Database / Auth / Storage | Supabase (Postgres, Auth, Storage) |
 | Vector store (RAG) | Pinecone |
 | AI | OpenAI — gpt-4o-mini, Whisper (speech-to-text), TTS (interviewer voice), embeddings |
