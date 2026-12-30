@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, animate } from "motion/react";
+import DemoNotice, { useInterviewsPaused } from "@/components/DemoNotice";
 
 // Lottie player — loaded client-side only (it touches the DOM).
 const Lottie = dynamic(() => import("lottie-react").then((m) => m.default), { ssr: false });
@@ -554,6 +555,7 @@ function HeroLottie() {
 
 export default function Home() {
   const reduce = useReducedMotion();
+  const paused = useInterviewsPaused();
   const fadeUp = {
     hidden: { opacity: 0, y: 22 },
     show: (d = 0) => ({ opacity: 1, y: 0, transition: { duration: 0.7, ease, delay: d } }),
@@ -573,6 +575,8 @@ export default function Home() {
           </Link>
         </nav>
       </header>
+
+      {paused && <DemoNotice className="mx-auto max-w-4xl px-5 pb-6 sm:px-6" />}
 
       {/* hero */}
       <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:pb-28 lg:pt-12">

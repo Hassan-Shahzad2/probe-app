@@ -4,9 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { supabase } from "@/lib/supabaseClient";
+import DemoNotice, { useInterviewsPaused } from "@/components/DemoNotice";
 import PasswordInput from "@/components/PasswordInput";
 
 export default function SignUpPage() {
+  const paused = useInterviewsPaused();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,6 +55,7 @@ export default function SignUpPage() {
         <Link href="/login" className="text-sm text-muted transition hover:text-ink">Sign in</Link>
       </header>
 
+      {paused && <DemoNotice className="mx-auto w-full max-w-3xl px-5 pb-10 sm:px-6" />}
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-6 pb-16">
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="glass rounded-3xl p-8">
           {sent ? (

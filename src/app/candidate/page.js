@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { supabase } from "@/lib/supabaseClient";
+import DemoNotice, { useInterviewsPaused } from "@/components/DemoNotice";
 
 const ANSWER_WINDOW = 7;      // seconds to BEGIN answering before the question repeats
 const SILENCE_MS = 2500;      // stop the answer after this much silence once they've spoken
@@ -64,6 +65,7 @@ function PermRow({ label, desc, ok, onGrant }) {
 /* ---------- page ---------- */
 export default function CandidatePage() {
   const router = useRouter();
+  const paused = useInterviewsPaused();
   const [phase, setPhase] = useState("form"); // form | permissions | interview | done
   const [jobs, setJobs] = useState([]);
   const [jobsErr, setJobsErr] = useState("");
@@ -779,6 +781,16 @@ export default function CandidatePage() {
     })();
     return () => { active = false; };
   }, [envChecked, laptopOnly, router]);
+
+  // Say so before anyone signs in or uploads a CV. Never interrupts a running interview.
+  if (paused && phase === "form") {
+    return (
+      <main className="relative flex min-h-screen flex-col justify-center py-10">
+        <DemoNotice className="mx-auto w-full max-w-3xl px-5 sm:px-6" />
+        <Link href="/" className="mx-auto mt-8 text-sm text-muted transition hover:text-ink">Back to home</Link>
+      </main>
+    );
+  }
 
   if (envChecked && laptopOnly) {
     return (

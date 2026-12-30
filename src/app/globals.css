@@ -101,3 +101,12 @@ button:disabled { cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* Demo notice: a sign that swings gently from its pin */
+@keyframes notice-in { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes notice-sway { 0%, 100% { transform: rotate(-.5deg); } 50% { transform: rotate(.5deg); } }
+@keyframes notice-steam { 0% { opacity: 0; transform: translateY(2px); } 45% { opacity: 1; } 100% { opacity: 0; transform: translateY(-2px); } }
+.notice-in { animation: notice-in .6s ease-out both; }
+.notice-sway { transform-origin: 50% 8px; animation: notice-sway 6s ease-in-out infinite; }
+.notice-steam { animation: notice-steam 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .notice-in, .notice-sway, .notice-steam { animation: none; } }
